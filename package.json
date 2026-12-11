@@ -9,11 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/server": "^1.10.0",
+    "@supabase/supabase-js": "^2.57.0",
     "graphology": "^0.26.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sigma": "^3.0.0",
-    "@supabase/supabase-js": "^2.57.0"
+    "sigma": "^3.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
