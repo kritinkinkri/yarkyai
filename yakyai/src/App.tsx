@@ -25,12 +25,13 @@ export default function App() {
   }, [nodes, edges]);
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     let cancelled = false;
     const loadSharedGraph = async () => {
       const [nodeResult, edgeResult] = await Promise.all([
-        supabase.from("nodes").select("id,label,description,created_by,created_at,status").eq("status", "active").order("created_at", { ascending: true }).limit(1500),
-        supabase.from("edges").select("id,source_id,target_id,relationship,created_by,created_at,status").eq("status", "active").order("created_at", { ascending: true }).limit(3000),
+        client.from("nodes").select("id,label,description,created_by,created_at,status").eq("status", "active").order("created_at", { ascending: true }).limit(1500),
+        client.from("edges").select("id,source_id,target_id,relationship,created_by,created_at,status").eq("status", "active").order("created_at", { ascending: true }).limit(3000),
       ]);
       if (cancelled) return;
       if (nodeResult.error || edgeResult.error) {
@@ -42,16 +43,15 @@ export default function App() {
         setEdges(((edgeResult.data ?? []) as IdeaEdge[]).filter((edge) => validIds.has(edge.source_id) && validIds.has(edge.target_id)));
         setSelectedId((current) => current && validIds.has(current) ? current : loadedNodes[0]?.id ?? null);
       }
-      setLoading(false);
     };
     void loadSharedGraph();
-    const channel = supabase.channel("yakyai-global-graph")
+    const channel = client.channel("yakyai-global-graph")
       .on("postgres_changes", { event: "*", schema: "public", table: "nodes" }, () => { void loadSharedGraph(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "edges" }, () => { void loadSharedGraph(); })
       .subscribe((status) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setError("Live updates are unavailable. Refresh to load the latest graph.");
       });
-    return () => { cancelled = true; void supabase.removeChannel(channel); };
+    return () => { cancelled = true; void client.removeChannel(channel); };
   }, []);
 
   const selectedNode = nodes.find((node) => node.id === selectedId) ?? null;
