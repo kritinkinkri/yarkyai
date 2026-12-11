@@ -1,4 +1,4 @@
-# Yakyai / หยากไย่ — Open Collaboration MVP
+# Yarkyai / หยากไย่ — Open Collaboration MVP
 
 This version builds on the local Yakyai project and adds one shared Supabase graph. Visitors do not need accounts. When Supabase is configured, everyone reads and contributes to the same `nodes` and `edges` tables. Realtime subscriptions refresh other open browsers when data changes.
 
