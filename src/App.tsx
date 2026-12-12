@@ -161,11 +161,11 @@ export default function App() {
 
         <section className="panel graph-panel">
           <div className="graph-toolbar">
-            <div><span className="toolbar-label">THE KNOWLEDGE WEB</span><span className="toolbar-sub">Select · drag · zoom · discover</span></div>
+            <div><span className="toolbar-label">THE KNOWLEDGE WEB</span><span className="toolbar-sub">Select · drag nodes · zoom · pan</span></div>
             <button className="subtle-button" onClick={() => { setSearch(""); setSelectedId(null); }}>Clear focus</button>
           </div>
           {nodes.length ? <GraphView nodes={nodes} edges={edges} selectedId={selectedId} search={search} onSelect={handleSelect} /> : <div className="graph-placeholder">No ideas yet. Add the first idea to begin.</div>}
-          <div className="graph-footer"><span>● Ideas</span><span>— Connections</span><span>Scroll to zoom · Drag to move</span></div>
+          <div className="graph-footer"><span>● Ideas</span><span>— Connections</span><span>Drag nodes to rearrange · Drag background to pan</span></div>
         </section>
 
         <aside className="right-panel">

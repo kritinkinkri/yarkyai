@@ -13,6 +13,7 @@ interface Props {
 
 export default function GraphView({ nodes, edges, selectedId, search, onSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const positions = useRef(new Map<string, { x: number; y: number }>());
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -22,10 +23,12 @@ export default function GraphView({ nodes, edges, selectedId, search, onSelect }
     nodes.forEach((node, index) => {
       const angle = (2 * Math.PI * index) / count;
       const radius = 1 + (index % 3) * 0.12;
+      const position = positions.current.get(node.id) ?? { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+      positions.current.set(node.id, position);
       graph.addNode(node.id, {
         label: node.label,
-        x: Math.cos(angle) * radius,
-        y: Math.sin(angle) * radius,
+        x: position.x,
+        y: position.y,
         size: node.id === selectedId ? 11 : 7,
         color: node.id === selectedId ? "#f5bd67" : "#70dfce",
       });
@@ -73,6 +76,22 @@ export default function GraphView({ nodes, edges, selectedId, search, onSelect }
       },
     });
 
+    let draggedNode: string | null = null;
+    renderer.on("downNode", ({ node, preventSigmaDefault }) => {
+      draggedNode = node;
+      preventSigmaDefault();
+    });
+    const mouseCaptor = renderer.getMouseCaptor();
+    mouseCaptor.on("mousemovebody", (event) => {
+      if (!draggedNode) return;
+      event.preventSigmaDefault();
+      const position = renderer.viewportToGraph(event);
+      positions.current.set(draggedNode, position);
+      graph.setNodeAttribute(draggedNode, "x", position.x);
+      graph.setNodeAttribute(draggedNode, "y", position.y);
+    });
+    mouseCaptor.on("mouseup", () => { draggedNode = null; });
+    renderer.on("upStage", () => { draggedNode = null; });
     renderer.on("clickNode", ({ node }) => onSelect(node));
     return () => renderer.kill();
   }, [nodes, edges, selectedId, search, onSelect]);
