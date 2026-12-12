@@ -122,7 +122,7 @@ export default function App() {
       </header>
 
       <section className="hero">
-        <div>
+        <div className="hero-copy-block">
           <p className="eyebrow">A shared web of ideas</p>
           <h1>One world.<br /><span>Infinite connections.</span></h1>
           <p className="hero-copy">A growing web of knowledge where any idea can connect to any other idea. Explore the links, then add your own.</p>
