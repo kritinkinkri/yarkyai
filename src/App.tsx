@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import GraphView from "./GraphView";
-import { loadGraph, makeBackup, makeId, saveGraph, starterEdges, starterNodes, validateBackup } from "./lib/storage";
+import { loadGraph, makeId, saveGraph } from "./lib/storage";
 import type { IdeaEdge, IdeaNode } from "./types";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
@@ -17,7 +17,6 @@ export default function App() {
   const [relationship, setRelationship] = useState("related to");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // Keep local prototype data local. In shared mode, Supabase is the source of truth.
@@ -107,51 +106,6 @@ export default function App() {
       setEdges((current) => [...current, edge]); setNotice("Connection added to this local graph.");
     }
     setSelectedId(sourceId); setRelationship("related to");
-  }
-
-  function exportGraph() {
-    const blob = new Blob([JSON.stringify(makeBackup(nodes, edges), null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `yakyai-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-    setNotice("Backup exported.");
-  }
-
-  async function importGraph(event: React.ChangeEvent<HTMLInputElement>) {
-    if (supabase) { setError("Importing a backup into the shared graph is disabled to protect everyone's data. Use Export JSON for a copy."); event.target.value = ""; return; }
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!validateBackup(parsed)) throw new Error("This file is not a valid Yakyai backup.");
-      const nodeIds = new Set(parsed.nodes.map((node) => node.id));
-      if (parsed.edges.some((edge) => !nodeIds.has(edge.source_id) || !nodeIds.has(edge.target_id))) {
-        throw new Error("Some connections refer to ideas that are missing from this backup.");
-      }
-      setNodes(parsed.nodes);
-      setEdges(parsed.edges);
-      setSelectedId(parsed.nodes[0]?.id ?? null);
-      setNotice("Backup imported successfully.");
-      setError("");
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not import this file.");
-    } finally {
-      event.target.value = "";
-    }
-  }
-
-  function resetGraph() {
-    if (supabase) { setError("Reset is disabled in shared mode so one visitor cannot erase the global graph."); return; }
-    if (!window.confirm("Reset this browser's graph to the starter example? Your current local graph will be replaced. Export a backup first if you want to keep it.")) return;
-    localStorage.removeItem("yakyai-local-graph-v1");
-    setNodes(starterNodes);
-    setEdges(starterEdges);
-    setSelectedId(starterNodes[0]?.id ?? null);
-    setNotice("Starter graph restored.");
-    setError("");
   }
 
   return (
@@ -255,16 +209,6 @@ export default function App() {
             </form>
           </section>
 
-          <section className="panel form-panel data-panel">
-            <p className="eyebrow">Your data</p><h2>Backup & restore</h2>
-            <p className="form-intro">Save a copy before changing computers or clearing browser data.</p>
-            <div className="data-actions">
-              <button className="secondary-button" type="button" onClick={exportGraph}>↓ Export JSON</button>
-              <button className="subtle-button" type="button" onClick={() => importRef.current?.click()}>↑ Import backup</button>
-              <input ref={importRef} className="file-input" type="file" accept="application/json,.json" onChange={importGraph} />
-              <button className="reset-button" type="button" onClick={resetGraph}>Reset starter graph</button>
-            </div>
-          </section>
         </aside>
       </section>
 
