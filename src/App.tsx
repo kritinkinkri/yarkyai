@@ -159,7 +159,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="#" aria-label="Yakyai home">
           <span className="brand-mark"><i /><i /><i /><i /></span>
-          <span>yakyai <em>หยากไย่</em></span>
+          <span>yarkyai <em>หยากไย่</em></span>
         </a>
         <div className="topbar-right">
           <span className="local-pill"><span className="pulse" /> {isSupabaseConfigured ? "ONE SHARED GRAPH · LIVE" : "LOCAL MODE"}</span>
