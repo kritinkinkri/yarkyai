@@ -188,7 +188,7 @@ export default function App() {
             </> : <p className="empty-note">Select a node in the graph or an idea in the list to inspect it.</p>}
           </section>
 
-          <section className="panel form-panel">
+          <section className="panel form-panel add-idea-panel">
             <p className="eyebrow">Contribute</p><h2>Add an idea</h2>
             <p className="form-intro">Add a new point to the same web of ideas.</p>
             <form onSubmit={addIdea}>
